@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal de Aprovação · Brida Rodrigues</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #FAF9F7;
+  --bg2: #F2F0EC;
+  --bg3: #EDEAE4;
+  --card: #FFFFFF;
+  --text: #1A1916;
+  --text2: #6B6860;
+  --text3: #9E9B94;
+  --border: rgba(26,25,22,0.10);
+  --border2: rgba(26,25,22,0.18);
+  --accent: #1A1916;
+  --green: #0F6E56;
+  --green-bg: #E1F5EE;
+  --green-border: #9FE1CB;
+  --red: #993C1D;
+  --red-bg: #FAECE7;
+  --red-border: #F5C4B3;
+  --blue: #185FA5;
+  --blue-bg: #E6F1FB;
+  --blue-border: #B5D4F4;
+  --amber: #854F0B;
+  --amber-bg: #FAEEDA;
+  --amber-border: #FAC775;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── TYPOGRAPHY ── */
+h1 { font-family: 'Playfair Display', serif; font-weight: 400; font-size: 28px; line-height: 1.2; }
+h2 { font-family: 'Playfair Display', serif; font-weight: 400; font-size: 20px; }
+h3 { font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text2); }
+
+/* ── LAYOUT ── */
+#app { min-height: 100vh; }
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── LOGIN ── */
+#screen-login {
+  min-height: 100vh;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}
+#screen-login.active { display: flex; }
+
+.login-box {
+  width: 360px;
+  text-align: center;
+}
+
+.login-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 3rem;
+}
+
+.login-box h1 { margin-bottom: 0.4rem; }
+.login-box p { color: var(--text2); font-size: 13px; margin-bottom: 2rem; }
+
+.login-box input {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  background: var(--card);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  margin-bottom: 10px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.login-box input:focus { border-color: var(--accent); }
+
+.login-error { color: var(--red); font-size: 12px; margin-bottom: 8px; display: none; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: var(--radius);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text);
+  transition: all 0.15s;
+  text-decoration: none;
+}
+.btn:hover { background: var(--bg2); }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { opacity: 0.88; background: var(--accent); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-green { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+.btn-green:hover { background: #c8eede; }
+.btn-red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+.btn-red:hover { background: #f5d5c5; }
+.btn-full { width: 100%; justify-content: center; }
+.btn-icon { padding: 7px 10px; }
+
+/* ── TOP NAV ── */
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(250,249,247,0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-brand {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  color: var(--text);
+}
+.nav-brand span { color: var(--text2); font-style: italic; }
+
+.nav-tabs { display: flex; gap: 4px; }
+
+.nav-tab {
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--text2);
+  border: none;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s;
+}
+.nav-tab:hover { background: var(--bg2); color: var(--text); }
+.nav-tab.active { background: var(--bg3); color: var(--text); font-weight: 500; }
+
+.nav-right { display: flex; align-items: center; gap: 8px; }
+
+/* ── MAIN WRAPPER ── */
+.main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+
+/* ── PAGE HEADER ── */
+.page-header { margin-bottom: 2rem; }
+.page-header h1 { margin-bottom: 4px; }
+.page-header p { color: var(--text2); font-size: 13px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+/* ── GRID ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+/* ── STAT CARDS ── */
+.stat-card {
+  background: var(--bg2);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+}
+.stat-num { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 400; }
+.stat-lbl { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* ── FORM FIELDS ── */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 5px; letter-spacing: 0.04em; text-transform: uppercase; }
+.field input, .field select, .field textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); background: var(--card); }
+.field textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+.field select { appearance: none; cursor: pointer; }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+.badge-pending { background: var(--bg3); color: var(--text2); }
+.badge-approved { background: var(--green-bg); color: var(--green); }
+.badge-rejected { background: var(--red-bg); color: var(--red); }
+.badge-revised { background: var(--blue-bg); color: var(--blue); }
+.badge-final { background: #E4F0E8; color: #1E6B35; }
+
+/* ── ADMIN: CLIENTS LIST ── */
+.client-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 8px;
+  transition: border-color 0.2s;
+  box-shadow: var(--shadow);
+}
+.client-row:hover { border-color: var(--border2); }
+.client-avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: var(--bg3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--text2);
+  flex-shrink: 0;
+}
+.client-info { flex: 1; margin-left: 12px; }
+.client-name { font-weight: 500; font-size: 14px; }
+.client-meta { font-size: 12px; color: var(--text2); margin-top: 1px; }
+.client-actions { display: flex; gap: 6px; align-items: center; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(20,18,14,0.45);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 2rem;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+}
+.modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.5rem; }
+.modal-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 400; }
+.modal-close { background: none; border: none; cursor: pointer; color: var(--text2); font-size: 20px; padding: 0; line-height: 1; }
+.modal-close:hover { color: var(--text); }
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+
+/* ── CONTENT CARDS (Admin view) ── */
+.content-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  background: var(--card);
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s;
+}
+.content-item:hover { border-color: var(--border2); }
+.content-item.status-approved { border-left: 3px solid var(--green); }
+.content-item.status-rejected { border-left: 3px solid #D85A30; }
+.content-item.status-final { border-left: 3px solid #2E7D4F; }
+
+.content-item-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 12px;
+}
+.content-item-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.content-item-title { font-weight: 500; font-size: 14px; margin-bottom: 3px; }
+.content-item-editorial { font-size: 12px; color: var(--text2); }
+.format-pill {
+  font-size: 11px;
+  background: var(--bg2);
+  color: var(--text2);
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 500;
+}
+.content-date { font-size: 11px; color: var(--text3); }
+
+.legend-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+  margin-top: 8px;
+  white-space: pre-wrap;
+}
+.legend-edited { border-color: var(--blue-border); background: var(--blue-bg); }
+
+.observation-box {
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--amber);
+  margin-top: 6px;
+  display: none;
+}
+.observation-box.visible { display: block; }
+
+.media-thumb {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.media-thumb a {
+  font-size: 12px;
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+}
+.media-thumb a:hover { text-decoration: underline; }
+
+/* ── CALENDAR ── */
+.calendar-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.cal-day-name { font-size: 11px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; padding: 6px 0; }
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.cal-cell {
+  min-height: 88px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px;
+  font-size: 11px;
+  vertical-align: top;
+  position: relative;
+}
+.cal-cell.empty { background: transparent; border-color: transparent; }
+.cal-cell.today { border-color: var(--accent); }
+.cal-num { font-size: 11px; color: var(--text3); margin-bottom: 4px; font-weight: 500; }
+.cal-num.today-num { color: var(--text); font-weight: 600; }
+
+.cal-content-chip {
+  background: var(--bg2);
+  border-radius: 5px;
+  padding: 3px 5px;
+  font-size: 10px;
+  line-height: 1.3;
+  margin-bottom: 3px;
+  cursor: pointer;
+  border-left: 2px solid var(--border2);
+  transition: opacity 0.15s;
+}
+.cal-content-chip:hover { opacity: 0.8; }
+.cal-content-chip.status-approved { border-left-color: var(--green); background: var(--green-bg); color: var(--green); }
+.cal-content-chip.status-rejected { border-left-color: #D85A30; background: var(--red-bg); color: var(--red); }
+.cal-content-chip.status-final { border-left-color: #2E7D4F; background: #E4F0E8; color: #1E6B35; }
+
+/* ── CLIENT PORTAL ── */
+#screen-client { background: var(--bg); }
+
+.client-portal-header {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 1.5rem 2rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.client-portal-header h1 { font-size: 22px; margin-bottom: 2px; }
+.client-portal-header p { font-size: 12px; color: var(--text2); }
+
+.portal-progress-wrap { min-width: 180px; text-align: right; }
+.portal-progress-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+.portal-progress-bar { height: 3px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+.portal-progress-fill { height: 100%; background: var(--accent); border-radius: 4px; transition: width 0.4s ease; }
+
+.portal-content-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s;
+}
+.portal-content-card.approved { border-left: 4px solid var(--green); }
+.portal-content-card.rejected { border-left: 4px solid #D85A30; }
+.portal-content-card.final-approved { border-left: 4px solid #2E7D4F; }
+
+.pcc-header {
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+.pcc-header:hover { background: var(--bg); }
+
+.pcc-body {
+  padding: 0 1.25rem 1.25rem;
+  border-top: 1px solid var(--border);
+  display: none;
+}
+.pcc-body.open { display: block; }
+
+.pcc-body-inner { padding-top: 1rem; }
+
+.legend-editable {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+  resize: vertical;
+  min-height: 100px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.legend-editable:focus { border-color: var(--accent); background: var(--card); }
+
+.observation-textarea {
+  width: 100%;
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  border-radius: var(--radius);
+  padding: 9px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  resize: vertical;
+  min-height: 70px;
+  outline: none;
+}
+
+.pcc-actions { display: flex; gap: 8px; margin-top: 1rem; flex-wrap: wrap; }
+
+.media-embed { margin: 10px 0; }
+.media-embed video { width: 100%; border-radius: var(--radius); max-height: 320px; background: #000; }
+.media-embed img { width: 100%; border-radius: var(--radius); max-height: 320px; object-fit: cover; }
+.media-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--blue);
+  text-decoration: none;
+  padding: 6px 12px;
+  border: 1px solid var(--blue-border);
+  border-radius: var(--radius);
+  background: var(--blue-bg);
+}
+.media-link-btn:hover { opacity: 0.8; }
+
+/* ── TABS ── */
+.tab-bar { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+.tab-btn {
+  padding: 8px 16px;
+  border: none;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--text2);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: all 0.15s;
+}
+.tab-btn.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 500; }
+.tab-btn:hover { color: var(--text); }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── DIVIDER ── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+/* ── MISC ── */
+.empty-state { text-align: center; padding: 3rem 1rem; color: var(--text2); }
+.empty-state svg { margin-bottom: 1rem; opacity: 0.3; }
+.empty-state p { font-size: 14px; }
+
+.link-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 12px;
+  font-family: monospace;
+  color: var(--text2);
+  word-break: break-all;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  background: var(--accent);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 999;
+  display: none;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  animation: slideUp 0.2s ease;
+}
+.toast.show { display: block; }
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.chevron { transition: transform 0.2s; display: inline-block; }
+.chevron.open { transform: rotate(180deg); }
+
+/* ── ROUND 2 BANNER ── */
+.round-banner {
+  background: var(--blue-bg);
+  border: 1px solid var(--blue-border);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--blue);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.final-banner {
+  background: #E4F0E8;
+  border: 1px solid #A8D4B5;
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  font-size: 14px;
+  color: #1E6B35;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+.final-banner strong { font-weight: 600; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 700px) {
+  .main { padding: 1rem; }
+  .grid-4 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+  .topnav { padding: 0 1rem; }
+  .client-portal-header { flex-direction: column; align-items: flex-start; }
+  .portal-progress-wrap { text-align: left; }
+  .calendar-grid { grid-template-columns: repeat(7, 1fr); }
+  .cal-cell { min-height: 60px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     LOGIN SCREEN
+══════════════════════════════════════ -->
+<div id="screen-login" class="screen">
+  <div class="login-box">
+    <div class="login-logo">Brida Rodrigues · Estrategista</div>
+    <h1>Área restrita</h1>
+    <p>Entre com sua senha para acessar o painel de gestão.</p>
+    <input type="password" id="login-pass" placeholder="Senha" onkeydown="if(event.key==='Enter')doLogin()" />
+    <div class="login-error" id="login-error">Senha incorreta. Tente novamente.</div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()">Entrar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     ADMIN SCREEN
+══════════════════════════════════════ -->
+<div id="screen-admin" class="screen">
+  <nav class="topnav">
+    <div class="nav-brand">Brida Rodrigues · <span>Aprovações</span></div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="showAdminTab('dashboard')">Visão geral</button>
+      <button class="nav-tab" onclick="showAdminTab('clients')">Clientes</button>
+    </div>
+    <div class="nav-right">
+      <button class="btn btn-sm" onclick="logout()">Sair</button>
+    </div>
+  </nav>
+
+  <div class="main">
+    <!-- DASHBOARD TAB -->
+    <div id="admin-tab-dashboard" class="tab-panel active">
+      <div class="page-header">
+        <h1>Visão geral</h1>
+        <p>Acompanhe o status de todas as aprovações do mês.</p>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:2rem" id="dashboard-stats">
+        <div class="stat-card"><div class="stat-num" id="stat-total">0</div><div class="stat-lbl">Conteúdos totais</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--green)" id="stat-approved">0</div><div class="stat-lbl">Aprovados</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--red)" id="stat-rejected">0</div><div class="stat-lbl">Com ajustes</div></div>
+        <div class="stat-card"><div class="stat-num" style="color:var(--text2)" id="stat-pending">0</div><div class="stat-lbl">Pendentes</div></div>
+      </div>
+
+      <div id="dashboard-clients"></div>
+    </div>
+
+    <!-- CLIENTS TAB -->
+    <div id="admin-tab-clients" class="tab-panel">
+      <div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between">
+        <div>
+          <h1>Clientes</h1>
+          <p>Gerencie os planejamentos mensais de cada cliente.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openNewClient()">+ Nova cliente</button>
+      </div>
+      <div id="clients-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     CLIENT PORTAL SCREEN
+══════════════════════════════════════ -->
+<div id="screen-client" class="screen">
+  <div class="client-portal-header" id="client-portal-header">
+    <div>
+      <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:6px">Brida Rodrigues · Estrategista de Marca</div>
+      <h1>Portal de Aprovação de <em style="font-family:'Playfair Display',serif;font-style:italic;color:var(--text2)">Conteúdos</em></h1>
+      <p id="client-portal-sub">—</p>
+    </div>
+    <div class="portal-progress-wrap">
+      <div class="portal-progress-label" id="portal-progress-label">0 / 0 revisados</div>
+      <div class="portal-progress-bar"><div class="portal-progress-fill" id="portal-progress-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchPortalView('list',this)">Lista de conteúdos</button>
+      <button class="tab-btn" onclick="switchPortalView('calendar',this)">Calendário</button>
+    </div>
+
+    <div id="portal-view-list">
+      <div id="portal-round-banner"></div>
+      <div id="portal-final-banner"></div>
+      <div id="portal-contents-list"></div>
+      <div id="portal-send-section" style="display:none">
+        <hr class="divider">
+        <h3 style="margin-bottom:1rem">Tudo revisado?</h3>
+        <p style="font-size:13px;color:var(--text2);margin-bottom:1rem">Confirme seu nome e envie a aprovação. Brida receberá um resumo completo.</p>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <input type="text" id="client-sender-name" placeholder="Seu nome" style="padding:9px 12px;border:1px solid var(--border2);border-radius:var(--radius);font-family:'DM Sans',sans-serif;font-size:13px;background:var(--card);color:var(--text);outline:none;width:220px">
+          <button class="btn btn-primary" onclick="submitPortalApproval()" id="btn-submit-portal">Enviar aprovação →</button>
+        </div>
+        <div id="portal-sent-msg" style="display:none;margin-top:1rem;padding:14px 18px;background:var(--green-bg);border:1px solid var(--green-border);border-radius:var(--radius);color:var(--green);font-size:14px">
+          ✓ Aprovação enviada! Obrigada por revisar com atenção. Brida já foi notificada.
+        </div>
+      </div>
+    </div>
+
+    <div id="portal-view-calendar" style="display:none">
+      <div id="portal-calendar"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODALS
+══════════════════════════════════════ -->
+
+<!-- New/Edit Client Modal -->
+<div class="modal-overlay" id="modal-client">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-client-title">Nova cliente</div>
+      <button class="modal-close" onclick="closeModal('modal-client')">×</button>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label>Nome da cliente</label><input type="text" id="f-client-name" placeholder="Ex: Ana Paula" /></div>
+      <div class="field"><label>Mês de referência</label><input type="month" id="f-client-month" /></div>
+    </div>
+    <div class="field"><label>Plano contratado</label>
+      <select id="f-client-plan">
+        <option value="8">8 conteúdos</option>
+        <option value="12" selected>12 conteúdos</option>
+        <option value="16">16 conteúdos</option>
+        <option value="20">20 conteúdos</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-client')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveClient()">Salvar e editar conteúdos →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Content Editor Modal -->
+<div class="modal-overlay" id="modal-contents">
+  <div class="modal" style="max-width:760px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="modal-contents-title">Planejamento de conteúdos</div>
+        <div id="modal-contents-sub" style="font-size:12px;color:var(--text2);margin-top:2px"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-contents')">×</button>
+    </div>
+    <div id="contents-editor-list"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modal-contents')">Fechar</button>
+      <button class="btn btn-primary" onclick="saveContentsAndClose()">Salvar planejamento ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Content Detail Modal (admin) -->
+<div class="modal-overlay" id="modal-content-detail">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <div class="modal-title" id="detail-title">Detalhe do conteúdo</div>
+      <button class="modal-close" onclick="closeModal('modal-content-detail')">×</button>
+    </div>
+    <div id="detail-body"></div>
+    <div class="modal-footer" id="detail-footer"></div>
+  </div>
+</div>
+
+<!-- Link Modal -->
+<div class="modal-overlay" id="modal-link">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div class="modal-title">Link do portal da cliente</div>
+      <button class="modal-close" onclick="closeModal('modal-link')">×</button>
+    </div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:1rem">Compartilhe este link com a cliente. Ela não precisa de senha.</p>
+    <div class="link-box">
+      <span id="link-box-text" style="flex:1"></span>
+      <button class="btn btn-sm" onclick="copyLink()">Copiar</button>
+    </div>
+    <p style="font-size:11px;color:var(--text3);margin-top:8px">💡 Dica: hospede este arquivo no GitHub Pages e o link ficará público.</p>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeModal('modal-link')">Ok</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script>
+// ═══ CONFIG ═══
+const ADMIN_PASSWORD = 'brida123'; // TROQUE AQUI
+const FORMATS = ['Carrossel','Reels','Story','Feed estático','Reels + Cover','BTS','Citação','Enquete'];
+const EDITORIALS = ['Educativo','Autoridade','Bastidores','Depoimento','Entretenimento','CTA','Storytelling','Tendência'];
+
+// ═══ STATE ═══
+let state = {
+  clients: [], // { id, name, month, plan, contents: [], submitted, round }
+  currentClientId: null,
+  currentEditingClientId: null,
+};
+
+// ═══ STORAGE ═══
+function saveState() { try { localStorage.setItem('ts_portal', JSON.stringify(state)); } catch(e){} }
+function loadState() {
+  try {
+    const raw = localStorage.getItem('ts_portal');
+    if (raw) state = JSON.parse(raw);
+  } catch(e) {}
+}
+
+// ═══ ROUTING ═══
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function checkRoute() {
+  const params = new URLSearchParams(location.search);
+  const cid = params.get('client');
+  if (cid) {
+    const client = state.clients.find(c => c.id === cid);
+    if (client) { renderClientPortal(client); showScreen('client'); return; }
+  }
+  const admin = sessionStorage.getItem('ts_admin');
+  if (admin === '1') { showScreen('admin'); renderAdminAll(); }
+  else showScreen('login');
+}
+
+// ═══ LOGIN ═══
+function doLogin() {
+  const v = document.getElementById('login-pass').value;
+  const err = document.getElementById('login-error');
+  if (v === ADMIN_PASSWORD) {
+    err.style.display = 'none';
+    sessionStorage.setItem('ts_admin','1');
+    showScreen('admin');
+    renderAdminAll();
+  } else {
+    err.style.display = 'block';
+    document.getElementById('login-pass').value = '';
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('ts_admin');
+  showScreen('login');
+}
+
+// ═══ ADMIN TABS ═══
+function showAdminTab(tab) {
+  document.querySelectorAll('.nav-tab').forEach((t,i) => t.classList.toggle('active', ['dashboard','clients'][i]===tab));
+  document.querySelectorAll('#screen-admin .tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('admin-tab-' + tab).classList.add('active');
+  if (tab === 'clients') renderClientsList();
+  if (tab === 'dashboard') renderDashboard();
+}
+
+// ═══ ADMIN RENDER ═══
+function renderAdminAll() { renderDashboard(); }
+
+function renderDashboard() {
+  const all = state.clients.flatMap(c => c.contents || []);
+  const approved = all.filter(c => c.status === 'approved' || c.status === 'final').length;
+  const rejected = all.filter(c => c.status === 'rejected').length;
+  const pending = all.filter(c => c.status === 'pending').length;
+  document.getElementById('stat-total').textContent = all.length;
+  document.getElementById('stat-approved').textContent = approved;
+  document.getElementById('stat-rejected').textContent = rejected;
+  document.getElementById('stat-pending').textContent = pending;
+
+  const el = document.getElementById('dashboard-clients');
+  if (!state.clients.length) {
+    el.innerHTML = `<div class="empty-state"><p>Nenhuma cliente cadastrada ainda.<br>Vá em <strong>Clientes</strong> e adicione a primeira.</p></div>`;
+    return;
+  }
+
+  el.innerHTML = state.clients.map(client => {
+    const contents = client.contents || [];
+    const app = contents.filter(c=>c.status==='approved'||c.status==='final').length;
+    const rej = contents.filter(c=>c.status==='rejected').length;
+    const pct = contents.length ? Math.round((app+rej)/contents.length*100) : 0;
+    const monthStr = client.month ? formatMonth(client.month) : '—';
+
+    return `<div class="card" style="margin-bottom:1rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="client-avatar">${initials(client.name)}</div>
+          <div>
+            <div style="font-weight:500;font-size:15px">${client.name}</div>
+            <div style="font-size:12px;color:var(--text2)">${monthStr} · ${contents.length} conteúdos · ${roundLabel(client.round)}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-sm" onclick="openEditContents('${client.id}')">Editar conteúdos</button>
+          <button class="btn btn-sm" onclick="showLink('${client.id}')">🔗 Link cliente</button>
+          ${client.submitted ? `<button class="btn btn-sm btn-green" onclick="releaseRound2('${client.id}')">Liberar 2ª rodada</button>` : ''}
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem">
+        <div style="flex:1;height:4px;background:var(--bg3);border-radius:4px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:var(--accent);border-radius:4px;transition:width 0.4s"></div>
+        </div>
+        <div style="font-size:12px;color:var(--text2);white-space:nowrap">${app+rej}/${contents.length} revisados</div>
+      </div>
+      <div id="admin-contents-${client.id}">${renderAdminContents(client)}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAdminContents(client) {
+  if (!client.contents || !client.contents.length) return `<div style="color:var(--text3);font-size:13px;padding:0.5rem 0">Nenhum conteúdo cadastrado. <button class="btn btn-sm" onclick="openEditContents('${client.id}')">Adicionar conteúdos</button></div>`;
+
+  return client.contents.map((c,i) => {
+    const hasObs = c.observation && c.observation.trim();
+    const legendChanged = c.legendEdited && c.legendEdited !== c.legend;
+    return `<div class="content-item status-${c.status}" onclick="openContentDetail('${client.id}','${c.id}')">
+      <div class="content-item-header">
+        <div>
+          <div class="content-item-meta" style="margin-bottom:4px">
+            <span style="font-size:11px;color:var(--text3)">Nº${String(i+1).padStart(2,'0')}</span>
+            <span class="format-pill">${c.format||'—'}</span>
+            <span class="format-pill" style="background:var(--bg3)">${c.editorial||'—'}</span>
+            ${c.date ? `<span class="content-date">${formatDate(c.date)}</span>` : ''}
+          </div>
+          <div class="content-item-title">${c.title||'Sem título'}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+          ${legendChanged ? `<span class="badge badge-revised">Legenda editada</span>` : ''}
+          <span class="badge badge-${c.status}">${statusLabel(c.status)}</span>
+        </div>
+      </div>
+      ${hasObs ? `<div class="observation-box visible">💬 ${c.observation}</div>` : ''}
+      ${c.mediaUrl ? `<div class="media-thumb"><a href="${c.mediaUrl}" target="_blank">📎 Ver mídia</a></div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderClientsList() {
+  const el = document.getElementById('clients-list');
+  if (!state.clients.length) {
+    el.innerHTML = `<div class="empty-state"><p>Nenhuma cliente cadastrada.</p></div>`;
+    return;
+  }
+  el.innerHTML = state.clients.map(client => {
+    const monthStr = client.month ? formatMonth(client.month) : '—';
+    return `<div class="client-row">
+      <div class="client-avatar">${initials(client.name)}</div>
+      <div class="client-info">
+        <div class="client-name">${client.name}</div>
+        <div class="client-meta">${monthStr} · ${(client.contents||[]).length} conteúdos</div>
+      </div>
+      <div class="client-actions">
+        <button class="btn btn-sm" onclick="showLink('${client.id}')">🔗 Link</button>
+        <button class="btn btn-sm" onclick="openEditContents('${client.id}')">Conteúdos</button>
+        <button class="btn btn-sm" onclick="openEditClient('${client.id}')">Editar</button>
+        <button class="btn btn-sm btn-red" onclick="deleteClient('${client.id}')">Excluir</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══ CLIENT MODAL ═══
+let editingClientId = null;
+
+function openNewClient() {
+  editingClientId = null;
+  document.getElementById('modal-client-title').textContent = 'Nova cliente';
+  document.getElementById('f-client-name').value = '';
+  document.getElementById('f-client-month').value = '';
+  document.getElementById('f-client-plan').value = '12';
+  openModal('modal-client');
+}
+
+function openEditClient(id) {
+  editingClientId = id;
+  const client = state.clients.find(c=>c.id===id);
+  document.getElementById('modal-client-title').textContent = 'Editar cliente';
+  document.getElementById('f-client-name').value = client.name;
+  document.getElementById('f-client-month').value = client.month||'';
+  document.getElementById('f-client-plan').value = client.plan||'12';
+  openModal('modal-client');
+}
+
+function saveClient() {
+  const name = document.getElementById('f-client-name').value.trim();
+  const month = document.getElementById('f-client-month').value;
+  const plan = parseInt(document.getElementById('f-client-plan').value);
+  if (!name) { alert('Informe o nome da cliente.'); return; }
+
+  if (editingClientId) {
+    const client = state.clients.find(c=>c.id===editingClientId);
+    client.name = name; client.month = month; client.plan = plan;
+    saveState(); closeModal('modal-client'); renderAdminAll();
+  } else {
+    const id = 'c' + Date.now();
+    const contents = [];
+    for (let i = 0; i < plan; i++) {
+      contents.push({ id: 'ct'+Date.now()+i, title:'', editorial:'', format:'', date:'', legend:'', legendEdited:'', observation:'', mediaUrl:'', status:'pending' });
+    }
+    state.clients.push({ id, name, month, plan, contents, submitted: false, round: 1 });
+    saveState(); closeModal('modal-client');
+    openEditContents(id);
+  }
+}
+
+function deleteClient(id) {
+  if (!confirm('Excluir esta cliente e todos os conteúdos?')) return;
+  state.clients = state.clients.filter(c => c.id !== id);
+  saveState(); renderClientsList(); renderDashboard();
+}
+
+// ═══ CONTENTS EDITOR ═══
+function openEditContents(clientId) {
+  state.currentEditingClientId = clientId;
+  const client = state.clients.find(c=>c.id===clientId);
+  document.getElementById('modal-contents-title').textContent = `${client.name} — Planejamento`;
+  document.getElementById('modal-contents-sub').textContent = formatMonth(client.month);
+
+  const el = document.getElementById('contents-editor-list');
+  el.innerHTML = (client.contents||[]).map((c,i) => `
+    <div style="border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:10px;background:var(--bg)">
+      <div style="font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.75rem">Conteúdo ${String(i+1).padStart(2,'0')}</div>
+      <div class="grid-2">
+        <div class="field"><label>Título / Tema</label><input type="text" id="ce-title-${c.id}" value="${esc(c.title)}" placeholder="Ex: 3 erros que destroem o alcance" /></div>
+        <div class="field"><label>Data de publicação</label><input type="date" id="ce-date-${c.id}" value="${c.date||''}" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Linha editorial</label>
+          <select id="ce-editorial-${c.id}">
+            <option value="">Selecione</option>
+            ${EDITORIALS.map(e=>`<option value="${e}" ${c.editorial===e?'selected':''}>${e}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field"><label>Formato</label>
+          <select id="ce-format-${c.id}">
+            <option value="">Selecione</option>
+            ${FORMATS.map(f=>`<option value="${f}" ${c.format===f?'selected':''}>${f}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Legenda</label><textarea id="ce-legend-${c.id}" rows="4" placeholder="Escreva a legenda completa do post aqui...">${esc(c.legend)}</textarea></div>
+      <div class="field"><label>Link da mídia (Google Drive)</label><input type="url" id="ce-media-${c.id}" value="${esc(c.mediaUrl)}" placeholder="https://drive.google.com/..." /></div>
+    </div>
+  `).join('');
+
+  openModal('modal-contents');
+}
+
+function saveContentsAndClose() {
+  const client = state.clients.find(c=>c.id===state.currentEditingClientId);
+  (client.contents||[]).forEach(c => {
+    c.title = document.getElementById(`ce-title-${c.id}`)?.value || '';
+    c.date = document.getElementById(`ce-date-${c.id}`)?.value || '';
+    c.editorial = document.getElementById(`ce-editorial-${c.id}`)?.value || '';
+    c.format = document.getElementById(`ce-format-${c.id}`)?.value || '';
+    c.legend = document.getElementById(`ce-legend-${c.id}`)?.value || '';
+    c.mediaUrl = document.getElementById(`ce-media-${c.id}`)?.value || '';
+    if (!c.legendEdited) c.legendEdited = c.legend;
+  });
+  saveState(); closeModal('modal-contents');
+  renderAdminAll(); renderClientsList();
+  showToast('Planejamento salvo ✓');
+}
+
+// ═══ CONTENT DETAIL (admin) ═══
+function openContentDetail(clientId, contentId) {
+  const client = state.clients.find(c=>c.id===clientId);
+  const content = client.contents.find(c=>c.id===contentId);
+  document.getElementById('detail-title').textContent = content.title || 'Conteúdo sem título';
+
+  const legendChanged = content.legendEdited && content.legendEdited !== content.legend;
+
+  document.getElementById('detail-body').innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;align-items:center">
+      <span class="format-pill">${content.format||'—'}</span>
+      <span class="format-pill" style="background:var(--bg3)">${content.editorial||'—'}</span>
+      ${content.date ? `<span class="content-date">${formatDate(content.date)}</span>` : ''}
+      <span class="badge badge-${content.status}">${statusLabel(content.status)}</span>
+    </div>
+
+    ${content.mediaUrl ? `<div style="margin-bottom:1rem"><a class="media-link-btn" href="${content.mediaUrl}" target="_blank">📎 Ver mídia no Drive</a></div>` : ''}
+
+    <h3 style="margin-bottom:8px">Legenda original</h3>
+    <div class="legend-box">${esc2(content.legend)||'—'}</div>
+
+    ${legendChanged ? `
+      <h3 style="margin-top:1rem;margin-bottom:8px">Legenda editada pela cliente</h3>
+      <div class="legend-box legend-edited">${esc2(content.legendEdited)}</div>
+    ` : ''}
+
+    ${content.observation ? `
+      <div class="observation-box visible" style="margin-top:1rem">💬 <strong>Observação da cliente:</strong> ${content.observation}</div>
+    ` : ''}
+
+    ${legendChanged ? `
+      <div style="margin-top:1rem;display:flex;gap:8px">
+        <button class="btn btn-sm btn-green" onclick="acceptEdit('${clientId}','${contentId}')">✓ Aceitar edição</button>
+        <button class="btn btn-sm btn-red" onclick="rejectEdit('${clientId}','${contentId}')">✗ Reverter para original</button>
+      </div>
+    ` : ''}
+  `;
+
+  document.getElementById('detail-footer').innerHTML = `
+    <button class="btn" onclick="closeModal('modal-content-detail')">Fechar</button>
+    ${content.status==='rejected'&&client.round===1 ? `<button class="btn btn-primary" onclick="markRevised('${clientId}','${contentId}')">Marcar como revisado</button>` : ''}
+  `;
+  openModal('modal-content-detail');
+}
+
+function acceptEdit(cid, ctid) {
+  const client = state.clients.find(c=>c.id===cid);
+  const content = client.contents.find(c=>c.id===ctid);
+  content.legend = content.legendEdited;
+  saveState(); closeModal('modal-content-detail');
+  renderAdminAll(); showToast('Edição aceita ✓');
+}
+
+function rejectEdit(cid, ctid) {
+  const client = state.clients.find(c=>c.id===cid);
+  const content = client.contents.find(c=>c.id===ctid);
+  content.legendEdited = content.legend;
+  saveState(); closeModal('modal-content-detail');
+  renderAdminAll(); showToast('Legenda revertida');
+}
+
+function markRevised(cid, ctid) {
+  const client = state.clients.find(c=>c.id===cid);
+  const content = client.contents.find(c=>c.id===ctid);
+  content.status = 'revised';
+  saveState(); closeModal('modal-content-detail');
+  renderAdminAll(); showToast('Marcado como revisado');
+}
+
+function releaseRound2(cid) {
+  const client = state.clients.find(c=>c.id===cid);
+  if (!confirm(`Liberar 2ª rodada de aprovação para ${client.name}?`)) return;
+  client.round = 2;
+  client.submitted = false;
+  client.contents.forEach(c => {
+    if (c.status === 'rejected' || c.status === 'revised') c.status = 'pending';
+    c.observation = '';
+  });
+  saveState(); renderAdminAll(); showToast('2ª rodada liberada ✓');
+}
+
+// ═══ CLIENT PORTAL ═══
+function renderClientPortal(client) {
+  document.getElementById('client-portal-sub').textContent = `${client.name} · ${formatMonth(client.month)}`;
+  renderPortalContents(client);
+  renderPortalCalendar(client);
+}
+
+function renderPortalContents(client) {
+  const contents = client.contents || [];
+  const reviewed = contents.filter(c=>c.status!=='pending').length;
+  const pct = contents.length ? Math.round(reviewed/contents.length*100) : 0;
+  document.getElementById('portal-progress-label').textContent = `${reviewed} / ${contents.length} revisados`;
+  document.getElementById('portal-progress-fill').style.width = pct + '%';
+
+  // Banner
+  const bannerEl = document.getElementById('portal-round-banner');
+  const finalBannerEl = document.getElementById('portal-final-banner');
+  if (client.round === 2) {
+    bannerEl.innerHTML = `<div class="round-banner">🔄 Esta é a <strong>2ª rodada de aprovação</strong>. Brida já realizou os ajustes solicitados. Faça sua aprovação final.</div>`;
+  } else { bannerEl.innerHTML = ''; }
+
+  if (client.submitted && client.round >= 2) {
+    finalBannerEl.innerHTML = `<div class="final-banner">✦ <strong>Aprovação final enviada!</strong> Obrigada por revisar com atenção. Brida já foi notificada e cuidará de tudo.</div>`;
+  } else { finalBannerEl.innerHTML = ''; }
+
+  const el = document.getElementById('portal-contents-list');
+  el.innerHTML = contents.map((c,i) => {
+    const legendCurrent = c.legendEdited || c.legend;
+    return `<div class="portal-content-card ${c.status}" id="pcc-${c.id}">
+      <div class="pcc-header" onclick="togglePCC('${c.id}')">
+        <div style="flex:1">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px">
+            <span style="font-size:11px;color:var(--text3)">Nº${String(i+1).padStart(2,'0')}</span>
+            <span class="format-pill">${c.format||'—'}</span>
+            <span class="format-pill" style="background:var(--bg3)">${c.editorial||'—'}</span>
+            ${c.date ? `<span class="content-date">${formatDate(c.date)}</span>` : ''}
+          </div>
+          <div style="font-weight:500;font-size:14px">${c.title||'Sem título'}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <span class="badge badge-${c.status}">${statusLabel(c.status)}</span>
+          <span class="chevron ${document.getElementById('pcb-'+c.id)?'open':''}">▾</span>
+        </div>
+      </div>
+      <div class="pcc-body" id="pcb-${c.id}">
+        <div class="pcc-body-inner">
+          ${c.mediaUrl ? `<div class="media-embed"><a class="media-link-btn" href="${c.mediaUrl}" target="_blank">📎 Visualizar mídia (Drive)</a></div>` : ''}
+
+          <div style="margin-bottom:10px">
+            <div style="font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">Legenda</div>
+            <textarea class="legend-editable" id="leg-${c.id}" onchange="updateLegend('${client.id}','${c.id}',this.value)" rows="5">${esc(legendCurrent)}</textarea>
+          </div>
+
+          <div style="margin-bottom:10px">
+            <div style="font-size:11px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">Observação / Pedido de ajuste</div>
+            <textarea class="observation-textarea" id="obs-${c.id}" onchange="updateObservation('${client.id}','${c.id}',this.value)" placeholder="Escreva aqui qualquer observação, pedido de alteração ou dúvida..." rows="3">${esc(c.observation)}</textarea>
+          </div>
+
+          ${!client.submitted ? `
+          <div class="pcc-actions">
+            <button class="btn btn-green btn-sm" onclick="clientSetStatus('${client.id}','${c.id}','approved')">✓ Aprovado</button>
+            <button class="btn btn-red btn-sm" onclick="clientSetStatus('${client.id}','${c.id}','rejected')">↩ Pedir ajuste</button>
+          </div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Send section
+  const sendEl = document.getElementById('portal-send-section');
+  const sentMsg = document.getElementById('portal-sent-msg');
+  if (client.submitted) {
+    sendEl.style.display = 'block';
+    sentMsg.style.display = 'block';
+    document.getElementById('btn-submit-portal').style.display = 'none';
+  } else {
+    sendEl.style.display = 'block';
+    sentMsg.style.display = 'none';
+    document.getElementById('btn-submit-portal').style.display = 'inline-flex';
+  }
+}
+
+function togglePCC(id) {
+  const body = document.getElementById('pcb-' + id);
+  const card = body.closest('.portal-content-card');
+  const chevron = card.querySelector('.chevron');
+  body.classList.toggle('open');
+  if (chevron) chevron.classList.toggle('open');
+}
+
+function updateLegend(clientId, contentId, val) {
+  const client = state.clients.find(c=>c.id===clientId);
+  const content = client.contents.find(c=>c.id===contentId);
+  content.legendEdited = val;
+  saveState();
+}
+
+function updateObservation(clientId, contentId, val) {
+  const client = state.clients.find(c=>c.id===clientId);
+  const content = client.contents.find(c=>c.id===contentId);
+  content.observation = val;
+  saveState();
+}
+
+function clientSetStatus(clientId, contentId, status) {
+  const client = state.clients.find(c=>c.id===clientId);
+  const content = client.contents.find(c=>c.id===contentId);
+  content.status = status;
+  saveState();
+  renderPortalContents(client);
+  renderPortalCalendar(client);
+}
+
+function submitPortalApproval() {
+  const name = document.getElementById('client-sender-name').value.trim();
+  if (!name) { document.getElementById('client-sender-name').focus(); return; }
+  const params = new URLSearchParams(location.search);
+  const cid = params.get('client');
+  const client = state.clients.find(c=>c.id===cid);
+  const allReviewed = client.contents.every(c=>c.status!=='pending');
+  if (!allReviewed) {
+    if (!confirm('Há conteúdos ainda não revisados. Deseja enviar assim mesmo?')) return;
+  }
+  client.submitted = true;
+  client.submittedBy = name;
+  client.submittedAt = new Date().toISOString();
+  saveState();
+  renderPortalContents(client);
+  showToast('Aprovação enviada! ✓');
+}
+
+// ═══ CALENDAR ═══
+function renderPortalCalendar(client) {
+  const el = document.getElementById('portal-calendar');
+  if (!client.month) { el.innerHTML = '<p style="color:var(--text2);font-size:13px">Mês não definido.</p>'; return; }
+  const [year, month] = client.month.split('-').map(Number);
+  const firstDay = new Date(year, month-1, 1).getDay();
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const today = new Date();
+
+  const dayNames = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+  const contentsByDate = {};
+  (client.contents||[]).forEach(c => {
+    if (c.date) {
+      if (!contentsByDate[c.date]) contentsByDate[c.date] = [];
+      contentsByDate[c.date].push(c);
+    }
+  });
+
+  let html = `<div style="margin-bottom:1.5rem;font-family:'Playfair Display',serif;font-size:18px">${formatMonth(client.month)}</div>`;
+  html += `<div class="calendar-header">${dayNames.map(d=>`<div class="cal-day-name">${d}</div>`).join('')}</div>`;
+  html += `<div class="calendar-grid">`;
+
+  for (let i=0; i<firstDay; i++) html += `<div class="cal-cell empty"></div>`;
+
+  for (let d=1; d<=daysInMonth; d++) {
+    const dateStr = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = today.getFullYear()===year && today.getMonth()===month-1 && today.getDate()===d;
+    const dayContents = contentsByDate[dateStr] || [];
+    html += `<div class="cal-cell ${isToday?'today':''}">
+      <div class="cal-num ${isToday?'today-num':''}">${d}</div>
+      ${dayContents.map(c=>`<div class="cal-content-chip status-${c.status}" title="${c.title||''}">${c.title?c.title.substring(0,18)+(c.title.length>18?'…':''):'—'}</div>`).join('')}
+    </div>`;
+  }
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+function switchPortalView(view, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('portal-view-list').style.display = view==='list' ? 'block' : 'none';
+  document.getElementById('portal-view-calendar').style.display = view==='calendar' ? 'block' : 'none';
+}
+
+// ═══ LINK ═══
+function showLink(clientId) {
+  const url = `${location.origin}${location.pathname}?client=${clientId}`;
+  document.getElementById('link-box-text').textContent = url;
+  state._linkClientId = clientId;
+  openModal('modal-link');
+}
+
+function copyLink() {
+  const text = document.getElementById('link-box-text').textContent;
+  navigator.clipboard.writeText(text).then(()=>showToast('Link copiado ✓'));
+}
+
+// ═══ MODAL HELPERS ═══
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => o.addEventListener('click', e => { if(e.target===o) o.classList.remove('open'); }));
+
+// ═══ TOAST ═══
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+// ═══ HELPERS ═══
+function initials(name) { return (name||'?').split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function esc2(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>'); }
+function formatMonth(m) {
+  if (!m) return '—';
+  const [y,mo] = m.split('-');
+  const months = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  return `${months[parseInt(mo)-1]} ${y}`;
+}
+function formatDate(d) {
+  if (!d) return '';
+  const [y,m,day] = d.split('-');
+  return `${day}/${m}`;
+}
+function statusLabel(s) {
+  return {pending:'Pendente',approved:'Aprovado',rejected:'Ajuste',revised:'Revisado',final:'Aprovado final'}[s]||s;
+}
+function roundLabel(r) {
+  return r===2 ? '2ª rodada' : '1ª rodada';
+}
+
+// ═══ INIT ═══
+loadState();
+checkRoute();
+</script>
+</body>
+</html>
